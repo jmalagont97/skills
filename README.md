@@ -1,38 +1,54 @@
 # Research Skills Collection
 
-Repository of portable, general-purpose skills for AI agent harnesses, focused on scientific and computational research workflows. These skills are **harness-agnostic**: although developed and tested under Hermes Agent, they follow the standard `SKILL.md` convention (YAML frontmatter with `name`, `description`, `category`) and can be loaded by any agent framework or assistant runtime capable of reading markdown skill files — no Hermes-specific dependencies are required.
+Repository of portable, general-purpose skills for AI agent harnesses, focused on multi-researcher scientific and computational workflows. These skills are **100% harness-agnostic**: they follow the Agent Skills Open Specification (`SKILL.md` with YAML frontmatter `name`, `description`, `metadata.category: research`) and work cleanly across any agent harness (Claude Code, Codex CLI, Gemini CLI, Antigravity, Hermes Agent, Cursor, OpenCode, Windsurf, Copilot, etc.) with zero harness lock-in.
 
-The collection currently provides three skills covering the full experimental research cycle: experiment design, results reporting, and rigorously governed co-research sessions.
+The collection provides **6 cohesive skills** separating project governance, theoretical discussion, deterministic object-producing jobs, and hypothesis-driven experiments.
 
 ## Skills
 
+### [research-init](research-init/)
+Multi-researcher governance system with modular goal isolation (`goals/<goal_id>/`), `goals/INDEX.md`, runtime-agnostic persistent `tmux` fire-and-forget execution (Conda, `uv`, `venv`, Docker, Singularity/Apptainer, native), heavy-artifact Git hygiene, and strict gatekeeping. Enforces a zero-tolerance 5-field session handshake (`Name`, `Active Role`, `Runtime`, `Git Branch`, `Active Goal`) inside `AGENTS.md` (with optional gitignored `CLAUDE.md`/`GEMINI.md` symlinks), coordinates `utils/pkg/` (with `utils/labs/` isolated inside each goal), and manages promotion via `-promote` (relative symlinks for `pkg`/`doc` and inverse datalake-owned promotion for `data`).
+- **Trigger contexts:** `-session`, `-handshake`, `-goal`, `-promote`, `-summarise`, or multi-researcher project sessions requiring strict governance.
+
+### [discussion](discussion/)
+Read-Only dialectical scientific discussion skill for vetting hypotheses, mathematical derivations, and methodological designs within an active goal. Challenges assumptions before agreeing and logs explicit consensuses immediately into `goals/<active_goal>/.discussion.md` stamped with the researcher's `Name`.
+- **Trigger phrases:** `-discussion`, theoretical debate, hypothesis vetting, mathematical derivation review, design discussion without code changes.
+
+### [job-planner](job-planner/)
+Plans deterministic, object-producing compute jobs (embedding extraction, dataset preprocessing, feature engineering, vector index building, data curation) inside `goals/<active_goal>/jobs/job_NN/`. Produces `JOB.md`, enforces mandatory `--out <dir>` CLI parameterization over POSIX storage (local or SeaweedFS `weed mount`), defines integrity checks, and updates `jobs/INDEX.md`.
+- **Trigger phrases:** "prepare extraction job", "preprocessing pipeline", "build index job", "plan embedding job".
+
+### [job-reporter](job-reporter/)
+Validates finished deterministic compute jobs at their POSIX storage path, runs/records integrity checks, writes structured reproducibility lineage to `goals/<active_goal>/jobs/job_NN/manifest.json`, and updates `JOB.md`, `jobs/INDEX.md`, and `.logbook.md`.
+- **Trigger phrases:** "validate job_01", "close job", "generate job manifest", "embeddings job finished".
+
 ### [experiment-planner](experiment-planner/)
-Generates structured, rigorous experiment plans for computational, data-driven, and scientific research — including baseline comparisons, ablation studies, hyperparameter sweeps, architecture searches, fine-tuning runs, and evaluation protocols. Produces a research-**design** plan (falsifiable hypothesis, conditions, metrics, decision rules); implementation planning is an explicit separate follow-up step.
-- **Trigger phrases:** "experiment plan", "research plan", "design an experiment", "ablation study", "benchmark this", "evaluate my model".
+Designs rigorous, falsifiable computational and scientific experiments inside `goals/<active_goal>/experiments/exp_NN/` (baseline comparisons, ablations, sweeps, benchmarks). Produces `DESIGN.md` across `Lean`, `Standard`, and `Full` tiers, appends a compact `## Implementation Map` inside `DESIGN.md` after design approval, and registers the run in `experiments/INDEX.md`.
+- **Trigger phrases:** "experiment plan", "design an experiment", "ablation study", "benchmark this", "evaluate hypothesis".
 
 ### [experiment-reporter](experiment-reporter/)
-Writes a structured report on experiment results, grounded strictly in the experiment's `DESIGN.md` and the actual results files. Intended for post-execution documentation: what was done, what was found, and what it means. Output is written to `experiments/exp_N/reports/summary.md`. Complements `experiment-planner`; not to be used for planning new experiments.
-- **Trigger phrases:** "write a report", "summarise my results", "document what happened", "what did my experiment show".
-
-### [research-init](research-init/)
-Advanced co-research system with modular goal isolation, dynamic role management, runtime environment validation, and strict gatekeeping. Enforces an uncompromising session handshake (Role, Conda environment, Git branch, Active Goal) that acts as an explicit context-degradation canary. Uses path-agnostic, minimalist code executed in persistent detached tmux sessions, isolates research branches in autonomous goal directories, and enforces strict persistence triggers (`.discussion.md` on consensus, `.logbook.md` on experiment completion in `experiments/index.md`).
-- **Trigger contexts:** research sessions requiring strict approval control and multi-goal project work.
+Writes concise, delta-oriented, evidence-grounded reports to `goals/<active_goal>/experiments/exp_NN/reports/summary.md` (`Lean` and `Standard`/`Full` templates, compatible with downstream tools such as Marp). Reconciles `DESIGN.md` and `## Implementation Map` against `results/`, enforces strict statistical reporting rules, and updates `DESIGN.md`, `experiments/INDEX.md`, and `.logbook.md`.
+- **Trigger phrases:** "write a report", "summarise exp_N", "document results", "what did my experiment show".
 
 ## Installation
 
-Copy the skill directory into the skills directory of your harness. For Hermes Agent:
+Copy the desired skill directories into your harness's project-level (`.agents/skills/`) or user-level skills directory (e.g. `~/.hermes/skills/`, `~/.claude/skills/`, `~/.gemini/skills/`, `~/.codex/skills/`):
 
 ```bash
-cp -r <skill>/ ~/.hermes/skills/<skill>/
+cp -r research-init discussion job-planner job-reporter experiment-planner experiment-reporter ~/.hermes/skills/
 ```
 
-The skill is discovered automatically on the next session; verify with a skills listing (`skills_list`) or load with `skill_view(name='<skill>')`.
+For project-shared installation across a team:
+
+```bash
+mkdir -p .agents/skills && cp -r research-init discussion job-planner job-reporter experiment-planner experiment-reporter .agents/skills/
+```
 
 ## Conventions
 
-- Each skill lives in its own directory containing a `SKILL.md` with YAML frontmatter (`name`, `description`, `category`).
-- Common category: `research`.
-- Skills are self-contained: they rely only on standard agent tools (file read/write, shell execution, session management) as documented within each skill.
+- **Open-spec `SKILL.md`:** Each skill lives in `<skill>/SKILL.md` with YAML frontmatter (`name`, `description`, `metadata.category: research`).
+- **Dual-track research:** Object production (`job-planner` → `job-reporter`) is strictly separated from hypothesis validation (`experiment-planner` → `experiment-reporter`), with Read-Only theoretical alignment via `discussion`.
+- **100% POSIX & harness-neutral:** Pure relative paths (`utils/pkg/`, `data/`, `goals/<goal_id>/`), `AGENTS.md` canonical state, and plain-text dash-prefixed commands (`-session`, `-goal`, `-promote`, `-discussion`, `-summarise`) that never collide with harness `/slash` commands.
 
 ---
 
