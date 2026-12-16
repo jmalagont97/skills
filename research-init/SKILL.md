@@ -22,15 +22,16 @@ metadata:
 
 ## 1. Zero-Tolerance Startup Protocol (5-Field Canary)
 This rigid entry barrier detects context loss from token pruning or session restarts.
-1. **Read state:** Read `## Active Session State` in `AGENTS.md` (if absent, create it using the Section 4 template with empty fields and verify `.gitignore`).
-2. **Absolute blocking:** Before processing ANY question, code, or command, request explicit confirmation or update of ALL FIVE operational variables:
+1. **Session title (`-handshake [title]` / `-session [title]`):** If `[title]` is provided, set the conversation/session title to `[title]`; if omitted, default the title to `handshake`. Use your harness's native conversation-rename capability if available, and open the handshake response with `# Session: <title>`.
+2. **Read state:** Read `## Active Session State` in `AGENTS.md` (if absent, create it using the Section 4 template with empty fields and verify `.gitignore`).
+3. **Absolute blocking:** Before processing ANY question, code, or command, request explicit confirmation or update of ALL FIVE operational variables:
    - **Name:** Researcher identifier stamped into indices, logs, discussions, and manifests.
    - **Active Role:** Scientific/technical profile adopted.
    - **Runtime:** Execution environment (e.g., `conda:<env>`, `uv`, `venv:<path>`, `docker:<target>`, `singularity:<sif>`, `apptainer:<sif>`, `native`).
    - **Git Branch:** Active branch for work.
    - **Active Goal:** Target directory under `goals/` (`<goal_id>`).
-3. **Total ratification:** Even if all five fields are populated, the user MUST explicitly ratify ALL FIVE every session — **no blanket "ok" or "rest confirmed" accepted**. Until ratified, repeat the request without code, reasoning, or debate.
-4. **Closure:** Once all five are ratified, update ONLY the five fields in `AGENTS.md`, then process the request.
+4. **Total ratification:** Even if all five fields are populated, the user MUST explicitly ratify ALL FIVE every session — **no blanket "ok" or "rest confirmed" accepted**. Until ratified, repeat the request without code, reasoning, or debate.
+5. **Closure:** Once all five are ratified, update ONLY the five fields in `AGENTS.md`, then process the request. (`.discussion.md` is ingested on demand by the `discussion` skill.)
 
 ## 2. Execution Directives & Lean Code
 ### A. Path Agnosticism (100% POSIX Storage)
@@ -54,7 +55,7 @@ This rigid entry barrier detects context loss from token pruning or session rest
 - Print one condensed line per milestone/epoch (e.g. `[E01/20][Loss: 0.312 | Val: 0.345][VRAM: 4.1GB] ETA: 02m15s`). Dumping raw tensors/arrays to stdout is forbidden.
 
 ## 3. Governance, Persistence & Heavy-Artifact Hygiene
-- **`.discussion.md`:** Handled by the standalone `discussion` skill (Read-Only on code; immediate append on explicit consensus, stamped with `Name`).
+- **`.discussion.md`:** Handled by the standalone `discussion` skill (Read-Only on code; ingests `goals/<active_goal>/.discussion.md` by exact path on activation and appends immediately on explicit consensus, stamped with `Name`).
 - **`.logbook.md`:** Triggered in the SAME turn the agent inspects finished results (`experiments/exp_NN/results/` or `jobs/job_NN/` artifact). Update `INDEX.md`, follow the `experiment-reporter` or `job-reporter` skill, and append a compact 3–4 line entry (with inline postmortem on failure). Never log `running` entries.
 ```markdown
 ## [YYYY-MM-DD HH:MM] - [<exp_NN|job_NN> — completed|ready|partial|failed] ([Name])
@@ -140,7 +141,7 @@ goals/*/data/
 ## Research System Description (VERBATIM — do not edit; only the 5 fields above change)
 
 ### Mandatory 5-Field Handshake (Start of Every Session)
-Before processing ANY request, read `## Active Session State`. Request explicit confirmation/update of ALL FIVE fields (Name, Active Role, Runtime, Git Branch, Active Goal). No partial or blanket ratification. No code, reasoning, or debate until all 5 are ratified. Update ONLY the 5 fields above.
+When invoked via `-handshake [title]` or `-session [title]`, set the conversation title to `[title]` (or default `handshake` if omitted; use your harness's rename capability if available and open with `# Session: <title>`). Before processing ANY request, read `## Active Session State`. Request explicit confirmation/update of ALL FIVE fields (Name, Active Role, Runtime, Git Branch, Active Goal). No partial or blanket ratification. No code, reasoning, or debate until all 5 are ratified. Update ONLY the 5 fields above and proceed.
 
 ### Execution & Hygiene
 - Paths: absolute paths forbidden. 100% POSIX relative paths (`../../data/`, `./data/`, `./utils/pkg/`, `../../utils/pkg/`).
@@ -150,23 +151,23 @@ Before processing ANY request, read `## Active Session State`. Request explicit 
 
 ### Gatekeeping & Persistence (Confined to `goals/<active_goal>/`)
 - Never edit code or launch runs without explicit user approval.
-- `.discussion.md`: follow the `discussion` skill (Read-Only on code; append immediately on consensus, stamped with `Name`).
+- `.discussion.md`: follow the `discussion` skill (Read-Only on code; ingests `.discussion.md` by exact path on activation and appends immediately on consensus, stamped with `Name`).
 - `jobs/` (`job_NN`): `JOB.md` (`job-planner`) → `tmux` (`running`) → `manifest.json` (`job-reporter`: `ready|partial|failed`).
 - `experiments/` (`exp_NN`): `DESIGN.md` (`experiment-planner`) → `tmux` (`running`) → `reports/summary.md` (`experiment-reporter`: `completed|partial|failed`).
 - `.logbook.md`: compact 3–4 line pointer on finished run consolidation (plus inline postmortem if failed).
 
 ### Commands
-- `-session` / `-handshake`: verify and ratify all 5 fields.
-- `-name [name]`, `-rol [role]`, `-runtime [rt]` (or `-env`), `-branch [br]`, `-goal [goal_id]`: update field in state block (`-goal` scaffolds goal layout, updates `goals/INDEX.md`, and loads goal `.discussion.md`, `.logbook.md`, `jobs/INDEX.md`, `experiments/INDEX.md`).
+- `-session [title]` / `-handshake [title]`: set conversation title (`[title]` or default `handshake`), verify and ratify all 5 fields.
+- `-name [name]`, `-rol [role]`, `-runtime [rt]` (or `-env`), `-branch [br]`, `-goal [goal_id]`: update field in state block (`-goal` scaffolds goal layout, updates `goals/INDEX.md`, and loads goal `.logbook.md`, `jobs/INDEX.md`, `experiments/INDEX.md`; `.discussion.md` is ingested by `discussion`).
 - `-promote <pkg|doc> <src> [dest]` or `-promote data <src> <asset_name> <job_id>`: promote code/docs via `ln -sr`, or move data + copy recipe + create `reproduce.sh` in `data/<asset_name>/` with inverse symlink back to goal.
 - `-discussion [topic]`: follow the `discussion` skill (Read-Only).
 - `-summarise`: audit unlogged consensuses in `.discussion.md` and unlogged finished runs in `.logbook.md` (>60 min gaps = separate entries).
 ````
 
 ## 5. Management Commands
-- **`-session` / `-handshake`:** Interactive 5-field ratification; updates `AGENTS.md`.
+- **`-session [title]` / `-handshake [title]`:** Sets the conversation title to `[title]` (or default `handshake` if omitted; use native rename capability if available and open with `# Session: <title>`), runs 5-field ratification, and updates `AGENTS.md`.
 - **`-name` / `-rol` / `-runtime` (alias `-env`) / `-branch`:** Updates the respective field in `AGENTS.md`.
-- **`-goal [goal_id]`:** Creates `goals/INDEX.md` if missing, scaffolds `goals/<goal_id>/` (`data/`, `docs/`, `utils/pkg/`, `utils/labs/`, `jobs/INDEX.md`, `experiments/INDEX.md`, `.discussion.md`, `.logbook.md`), registers/updates `goals/INDEX.md` (`Goal | Name(s) | Branch | Status | Objective | Promoted | Updated` with `active | paused | completed | archived`), updates `AGENTS.md`, and loads the goal's `.discussion.md`, `.logbook.md`, `jobs/INDEX.md`, and `experiments/INDEX.md`.
+- **`-goal [goal_id]`:** Creates `goals/INDEX.md` if missing, scaffolds `goals/<goal_id>/` (`data/`, `docs/`, `utils/pkg/`, `utils/labs/`, `jobs/INDEX.md`, `experiments/INDEX.md`, `.discussion.md`, `.logbook.md`), registers/updates `goals/INDEX.md` (`Goal | Name(s) | Branch | Status | Objective | Promoted | Updated` with `active | paused | completed | archived`), updates `AGENTS.md`, and loads `goals/<goal_id>/.logbook.md`, `jobs/INDEX.md`, and `experiments/INDEX.md` (`.discussion.md` is ingested on demand when `discussion` is used).
 - **`-promote pkg <src_in_goal_pkg> [dest_name]`:** `ln -sr goals/<g>/utils/pkg/<src> utils/pkg/<dest>` and add to `Promoted` in `goals/INDEX.md`.
 - **`-promote doc <src_in_goal_docs> [dest_name]`:** `ln -sr goals/<g>/docs/<src> docs/<dest>` and add to `Promoted` in `goals/INDEX.md`.
 - **`-promote data <src_in_goal_data> <asset_name> <job_id>` (INVERSE — Datalake-Owned):**
@@ -175,7 +176,7 @@ Before processing ANY request, read `## Active Session State`. Request explicit 
   3. Write `data/<asset_name>/reproduce.sh` resolving `SCRIPT_DIR` cleanly (zero absolute paths) to run `recipe/scripts/...` with `--out "$SCRIPT_DIR/payload"`, making the datalake asset self-contained and 1-command reproducible.
   4. Create inverse relative symlink: `ln -sr data/<asset_name>/payload goals/<g>/data/<src>`.
   5. Record in `data/INDEX.md` (`| Asset | Origin (Goal/Job) | Name | Path | Reproduce | Updated |`) and append `data/<asset_name>` to `Promoted` in `goals/INDEX.md`.
-- **`-discussion [topic]`:** Follow the `discussion` skill.
+- **`-discussion [topic]`:** Follow the `discussion` skill (ingests `goals/<active_goal>/.discussion.md` by exact path before responding).
 - **`-summarise`:** Audits `.discussion.md` for unrecorded consensuses and `jobs/INDEX.md` + `experiments/INDEX.md` for `running` runs with visible results missing from `.logbook.md` (>60 min gaps = separate entries).
 
 ## 6. Integrated Dual-Track Workflow

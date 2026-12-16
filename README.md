@@ -7,15 +7,15 @@ The collection provides **6 cohesive skills** separating project governance, the
 ## Skills
 
 ### [research-init](research-init/)
-Multi-researcher governance system with modular goal isolation (`goals/<goal_id>/`), `goals/INDEX.md`, runtime-agnostic persistent `tmux` fire-and-forget execution (Conda, `uv`, `venv`, Docker, Singularity/Apptainer, native), heavy-artifact Git hygiene, and strict gatekeeping. Enforces a zero-tolerance 5-field session handshake (`Name`, `Active Role`, `Runtime`, `Git Branch`, `Active Goal`) inside `AGENTS.md` (with optional gitignored `CLAUDE.md`/`GEMINI.md` symlinks), coordinates `utils/pkg/` (with `utils/labs/` isolated inside each goal), and manages promotion via `-promote` (relative symlinks for `pkg`/`doc` and inverse datalake-owned promotion for `data`).
-- **Trigger contexts:** `-session`, `-handshake`, `-goal`, `-promote`, `-summarise`, or multi-researcher project sessions requiring strict governance.
+Multi-researcher governance system with modular goal isolation (`goals/<goal_id>/`), `goals/INDEX.md`, runtime-agnostic persistent `tmux` fire-and-forget execution (Conda, `uv`, `venv`, Docker, Singularity/Apptainer, native), heavy-artifact Git hygiene, and strict gatekeeping. Enforces a zero-tolerance 5-field session handshake (`Name`, `Active Role`, `Runtime`, `Git Branch`, `Active Goal`) inside `AGENTS.md` (with optional gitignored `CLAUDE.md`/`GEMINI.md` symlinks and `-handshake [title]` / `-session [title]` titling, defaulting to `handshake`), coordinates `utils/pkg/` (with `utils/labs/` isolated inside each goal), and manages promotion via `-promote` (relative symlinks for `pkg`/`doc` and inverse datalake-owned promotion for `data`).
+- **Trigger contexts:** `-session [title]`, `-handshake [title]`, `-goal`, `-promote`, `-summarise`, or multi-researcher project sessions requiring strict governance.
 
 ### [discussion](discussion/)
-Read-Only dialectical scientific discussion skill for vetting hypotheses, mathematical derivations, and methodological designs within an active goal. Challenges assumptions before agreeing and logs explicit consensuses immediately into `goals/<active_goal>/.discussion.md` stamped with the researcher's `Name`.
+Read-Only dialectical scientific discussion skill for vetting hypotheses, mathematical derivations, and methodological designs within an active goal. Mandatorily ingests `goals/<active_goal>/.discussion.md` by exact path on activation before responding, challenges assumptions before agreeing, and logs explicit consensuses immediately into `.discussion.md` stamped with the researcher's `Name`.
 - **Trigger phrases:** `-discussion`, theoretical debate, hypothesis vetting, mathematical derivation review, design discussion without code changes.
 
 ### [job-planner](job-planner/)
-Plans deterministic, object-producing compute jobs (embedding extraction, dataset preprocessing, feature engineering, vector index building, data curation) inside `goals/<active_goal>/jobs/job_NN/`. Produces `JOB.md`, enforces mandatory `--out <dir>` CLI parameterization over POSIX storage (local or SeaweedFS `weed mount`), defines integrity checks, and updates `jobs/INDEX.md`.
+Plans deterministic, object-producing compute jobs (embedding extraction, dataset preprocessing, feature engineering, vector index building, data curation) inside `goals/<active_goal>/jobs/job_NN/`. Produces `JOB.md` with an explicit `## Artifact Distribution Map`, enforces mandatory `--out <dir>` CLI parameterization over POSIX storage (local or SeaweedFS `weed mount`), defines integrity checks, and updates `jobs/INDEX.md`.
 - **Trigger phrases:** "prepare extraction job", "preprocessing pipeline", "build index job", "plan embedding job".
 
 ### [job-reporter](job-reporter/)
@@ -23,7 +23,7 @@ Validates finished deterministic compute jobs at their POSIX storage path, runs/
 - **Trigger phrases:** "validate job_01", "close job", "generate job manifest", "embeddings job finished".
 
 ### [experiment-planner](experiment-planner/)
-Designs rigorous, falsifiable computational and scientific experiments inside `goals/<active_goal>/experiments/exp_NN/` (baseline comparisons, ablations, sweeps, benchmarks). Produces `DESIGN.md` across `Lean`, `Standard`, and `Full` tiers, appends a compact `## Implementation Map` inside `DESIGN.md` after design approval, and registers the run in `experiments/INDEX.md`.
+Designs rigorous, falsifiable computational and scientific experiments inside `goals/<active_goal>/experiments/exp_NN/` (baseline comparisons, ablations, sweeps, benchmarks). Produces `DESIGN.md` across `Lean`, `Standard`, and `Full` tiers with a mandatory `## Artifact Distribution Map` in every tier, appends a compact `## Implementation Map` inside `DESIGN.md` after design approval, and registers the run in `experiments/INDEX.md`.
 - **Trigger phrases:** "experiment plan", "design an experiment", "ablation study", "benchmark this", "evaluate hypothesis".
 
 ### [experiment-reporter](experiment-reporter/)

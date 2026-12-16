@@ -4,9 +4,9 @@ description: >
   Read-Only dialectical scientific discussion mode for formalizing hypotheses,
   mathematical formulations, and methodological designs within an active goal.
   Trigger on "-discussion", theoretical debate, hypothesis vetting, mathematical
-  derivation review, or design discussion without modifying project code.
-  Logs explicit consensus immediately into goals/<active_goal>/.discussion.md
-  stamped with the researcher's Name.
+  derivation review, or design discussion without modifying project code. On
+  activation, ingests goals/<active_goal>/.discussion.md by exact path before
+  responding, and logs explicit consensus immediately stamped with Name.
 metadata:
   category: research
 ---
@@ -19,7 +19,7 @@ metadata:
 - **Evidence & rigor:** Never fabricate literature claims, formulas, or metrics. Inspect relevant `docs/`, `utils/pkg/`, `jobs/INDEX.md`, or `experiments/INDEX.md` read-only if needed to ground the discussion.
 
 ## Dialectical Protocol
-1. **Verify context:** Read `Name`, `Active Role`, and `Active Goal` from `AGENTS.md` at repo root (if not already in context; if unratified, defer to the `research-init` 5-field handshake first).
+1. **Mandatory Ingestion & Context Verification:** Read `Name`, `Active Role`, and `Active Goal` from `AGENTS.md` at repo root if not already in context (if unratified, defer to the `research-init` 5-field handshake first). Then, **as your mandatory first action before replying**, open and read `goals/<active_goal>/.discussion.md` **by exact path** (never rely on directory listings or globs, which hide dotfiles; if the file does not exist yet, note that it will be created on first consensus). Open your first discussion response with a 1-line ingestion confirmation (e.g., `Loaded: goals/<active_goal>/.discussion.md (N entries, latest: <topic>)` or `Loaded: goals/<active_goal>/.discussion.md (empty/new)`), and ground every evaluation in prior logged consensuses without duplicating or contradicting settled decisions.
 2. **Adopt active role:** Evaluate the user's proposal under the conceptual and mathematical rigor of `Active Role`.
 3. **Challenge before agreeing:**
    - Surface hidden assumptions, failure modes, edge cases, and statistical or mathematical gaps.

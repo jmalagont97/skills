@@ -4,9 +4,10 @@ description: >
   Designs rigorous, falsifiable computational and scientific experiments inside
   goals/<active_goal>/experiments/ (baseline comparisons, ablations, sweeps,
   benchmarks). Trigger on "experiment plan", "design an experiment", "ablation",
-  "benchmark", or "evaluate hypothesis". Produces DESIGN.md (with an inline
-  Implementation Map once approved). Do NOT use for deterministic artifact jobs
-  like embedding extraction or preprocessing (use job-planner).
+  "benchmark", or "evaluate hypothesis". Produces DESIGN.md with a mandatory
+  Artifact Distribution Map (and an inline Implementation Map once approved). Do
+  NOT use for deterministic artifact jobs like embedding extraction or
+  preprocessing (use job-planner).
 metadata:
   category: research
 ---
@@ -18,7 +19,7 @@ metadata:
 - **Primary path:** `goals/<active_goal>/experiments/exp_NN/` (strictly zero-padded: `exp_01`, `exp_02`, ...), reading `Name` and `Active Goal` from `AGENTS.md` at repo root if not already in context.
 - **Code & data resolution:** Shared/goal code lives in `../../utils/pkg/` or `./utils/pkg/`; data lives in `../../data/` or `./data/`. **Never touch `utils/labs/`.**
 - **Standalone fallback:** If no `goals/` directory exists in the workspace, confirm with the user and use `<Project>/experiments/exp_NN/` additively without moving existing files.
-- **Pre-execution gate (NO separate implementation doc):** Phase 1 writes `DESIGN.md` and waits for approval. Once approved and implementation is agreed, append `## Implementation Map` directly inside `DESIGN.md` before writing/running code.
+- **Pre-execution gate (NO separate implementation doc):** Phase 1 writes `DESIGN.md` — including a mandatory `## Artifact Distribution Map` across EVERY tier (Lean, Standard, and Full) — and waits for approval. Once approved and implementation is agreed, append `## Implementation Map` directly inside `DESIGN.md` before writing/running code.
 
 ## Core Workflow
 
@@ -29,9 +30,9 @@ metadata:
 ### Step 1. Capture Question & Pick Tier
 Extract from context (ask 2–3 focused questions only if vague): **Hypothesis**, **Task/Data & Upstream `job_NN`s**, **Intervention vs. Baselines**, **Constraints/Compute**, **Stakes**.
 
-Match plan depth to stakes (when in doubt, pick the smaller tier):
-- **Lean:** Quick sanity check or single-afternoon run → use the **Lean Template** verbatim (~15–20 lines).
-- **Standard:** Ablation, method/optimizer comparison → use the **Full Template**, dropping unused sections.
+Match plan depth to stakes (when in doubt, pick the smaller tier). **`## Artifact Distribution Map` is mandatory in EVERY tier (Lean, Standard, and Full — never omit or drop it)** and must concretely map every generated artifact (`scripts/`, `results/<condition>/`, metrics, `version.txt`, gitignored `checkpoints/`, `reports/figures/`, `reports/summary.md`, plus any `utils/pkg/` or `data/` outputs):
+- **Lean:** Quick sanity check or single-afternoon run → use the **Lean Template** (~25–30 lines).
+- **Standard:** Ablation, method/optimizer comparison → use the **Full Template**, dropping unused analytical sections (keep `Artifact Distribution Map`).
 - **Full:** Paper submission, large sweep, multi-seed benchmark → **Full Template** with all sections and statistical tests.
 
 ### Step 2. Scan for Pitfalls & Enforce Rigor
@@ -44,8 +45,8 @@ Before writing `DESIGN.md`, check and flag any detected risk inline with `⚠️
 
 ### Step 3. `DESIGN.md` Templates
 
-#### Lean Template (Sanity Checks — Do Not Expand)
-```markdown
+#### Lean Template (Sanity Checks — Expand Concrete Paths in Artifact Map)
+````markdown
 # Experiment Design: [Title]
 **Experiment:** goals/<active_goal>/experiments/exp_NN/ | **Goal:** <active_goal> | **Name:** <Name> | **Date:** YYYY-MM-DD | **Status:** planned
 
@@ -57,10 +58,25 @@ One falsifiable sentence.
 
 ## Metric & Decision
 Primary metric + exact threshold deciding yes/no. Record `results/<condition>/version.txt` per run.
-```
 
-#### Full Template (Standard drops non-applicable sections)
-```markdown
+## Artifact Distribution Map
+```text
+goals/<active_goal>/
+├── utils/pkg/<helper>.py                 # (Git) only if shared helper added
+├── data/<derived_cache>/                 # (gitignored) only if cache created
+└── experiments/exp_NN/
+    ├── DESIGN.md                         # (Git) this design
+    ├── scripts/<run_script>.py           # (Git) runner + config
+    ├── results/<condition>/              # per real condition (replace <condition>)
+    │   ├── metrics.json                  # (Git) light summary metrics
+    │   ├── version.txt                   # (Git) 40-char commit SHA
+    │   └── checkpoints/                  # (gitignored) heavy weights/tensors
+    └── reports/summary.md                # (Git) Lean report
+```
+````
+
+#### Full Template (Standard drops non-applicable analytical sections; always keep `Artifact Distribution Map` and replace `<condition>` with real conditions)
+````markdown
 # Experiment Design: [Title]
 **Experiment:** goals/<active_goal>/experiments/exp_NN/ | **Goal:** <active_goal> | **Name:** <Name> | **Date:** YYYY-MM-DD | **Status:** planned
 
@@ -72,20 +88,37 @@ Single falsifiable sentence with quantitative threshold (e.g., "Focal loss impro
 - **Model & Process:** architecture (`utils/pkg/`), optimizer, LR, batch size, epochs/steps, seeds.
 - **Hardware & Budget:** GPU/CPU, est. hours/run × runs = total budget.
 
-## 3. Conditions, Baselines & Ablations
+## 3. Artifact Distribution Map
+```text
+goals/<active_goal>/
+├── utils/pkg/<module>.py                 # (Git) if new shared module added
+├── data/<derived_cache>/                 # (gitignored) if intermediate cache created
+└── experiments/exp_NN/
+    ├── DESIGN.md                         # (Git) design + Implementation Map
+    ├── scripts/<configs_and_runners>     # (Git) run scripts & YAML configs
+    ├── results/<condition>/              # per planned condition (baseline, proposed, ablations)
+    │   ├── metrics.json                  # (Git) seed & aggregate metrics
+    │   ├── version.txt                   # (Git) 40-char git SHA
+    │   └── checkpoints/                  # (gitignored) heavy weights/tensors
+    └── reports/
+        ├── figures/<planned_plots>.png   # (Git) evaluation figures
+        └── summary.md                    # (Git) final report
+```
+
+## 4. Conditions, Baselines & Ablations
 | Condition | Role (Baseline / Proposed / Ablation) | Varied Factor | Expected Range |
 |-----------|----------------------------------------|---------------|----------------|
 | `baseline` | Baseline | ... | ... |
 
-## 4. Evaluation & Decision Rules
+## 5. Evaluation & Decision Rules
 - **Primary metric & threshold:** `<metric>` (success if `Δ ≥ ...`), **Secondary metrics:** `...`
 - **Statistics:** N seeds (`mean ± std`), test (`paired t-test` / `Wilcoxon`), results written to `results/<condition>/metrics.*` + `version.txt`.
 - **Decision rules:** If supported → `<next>`; if refuted → `<fallback>`; stopping criteria for sweeps.
 
-## 5. Risks & Reproducibility
+## 6. Risks & Reproducibility
 - `⚠️` Specific risks + mitigations (leakage, baseline fairness, metric mismatch).
 - Checkpoints gitignored; frozen env; `version.txt` (40-char git SHA) logged per condition.
-```
+````
 
 ### Step 4. Index, Gate & Phase-2 `Implementation Map`
 1. Write `DESIGN.md` using your native file-writing capability (not shell heredocs) and append a row to `goals/<active_goal>/experiments/INDEX.md` (create if missing):
@@ -96,7 +129,7 @@ Single falsifiable sentence with quantitative threshold (e.g., "Focal loss impro
 |-----|------|-------|--------|---------|------|
 | [exp_01](exp_01/DESIGN.md) | <Name> | Focal vs. CE | planned | — | YYYY-MM-DD |
 ```
-2. Show a brief summary (hypothesis + conditions + next step) and **wait for explicit user approval** before editing code.
+2. Show a brief summary (hypothesis + conditions + artifact distribution map + next step) and **wait for explicit user approval** before editing code.
 3. **Phase 2 (After Design Approval):** Once scripts/configs are agreed upon, append this compact table directly to the bottom of `DESIGN.md` before launching runs (replaces separate implementation docs):
 ```markdown
 ## Implementation Map
