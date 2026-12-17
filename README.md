@@ -2,7 +2,7 @@
 
 Repository of portable, general-purpose skills for AI agent harnesses, focused on multi-researcher scientific and computational workflows. These skills are **100% harness-agnostic**: they follow the Agent Skills Open Specification (`SKILL.md` with YAML frontmatter `name`, `description`, `metadata.category: research`) and work cleanly across any agent harness (Claude Code, Codex CLI, Gemini CLI, Antigravity, Hermes Agent, Cursor, OpenCode, Windsurf, Copilot, etc.) with zero harness lock-in.
 
-The collection provides **6 cohesive skills** separating project governance, theoretical discussion, deterministic object-producing jobs, and hypothesis-driven experiments.
+The collection provides **7 cohesive skills** separating project governance, theoretical discussion, deterministic object-producing jobs, hypothesis-driven experiments, and scientific presentations.
 
 ## Skills
 
@@ -30,18 +30,22 @@ Designs rigorous, falsifiable computational and scientific experiments inside `g
 Writes concise, delta-oriented, evidence-grounded reports to `goals/<active_goal>/experiments/exp_NN/reports/summary.md` (`Lean` and `Standard`/`Full` templates, compatible with downstream tools such as Marp). Reconciles `DESIGN.md` and `## Implementation Map` against `results/`, enforces strict statistical reporting rules, and updates `DESIGN.md`, `experiments/INDEX.md`, and `.logbook.md`.
 - **Trigger phrases:** "write a report", "summarise exp_N", "document results", "what did my experiment show".
 
+### [marp](marp/)
+Builds airy, mathematically rigorous, visually driven Marp presentations grounded in project artifacts (`DESIGN.md`, `results/`, `reports/summary.md`, codebases, or standalone technical topics). Enforces 100% native inline SVG diagrams and data charts, intra-slide progressive builds with zero page-to-page transitions, portable exports (`html`, `pdf`, `pptx-solid`, `pptx-editable`) via `scripts/marp_deck.py`, and mandatory visual inspection. Requires `uv`, Node/`npx`, and Chromium/Chrome (plus optional LibreOffice and `pdftoppm`).
+- **Trigger phrases:** "create slides", "presentation", "deck", "Marp export".
+
 ## Installation
 
 Copy the desired skill directories into your harness's project-level (`.agents/skills/`) or user-level skills directory (e.g. `~/.hermes/skills/`, `~/.claude/skills/`, `~/.gemini/skills/`, `~/.codex/skills/`):
 
 ```bash
-cp -r research-init discussion job-planner job-reporter experiment-planner experiment-reporter ~/.hermes/skills/
+cp -r research-init discussion job-planner job-reporter experiment-planner experiment-reporter marp ~/.hermes/skills/
 ```
 
 For project-shared installation across a team:
 
 ```bash
-mkdir -p .agents/skills && cp -r research-init discussion job-planner job-reporter experiment-planner experiment-reporter .agents/skills/
+mkdir -p .agents/skills && cp -r research-init discussion job-planner job-reporter experiment-planner experiment-reporter marp .agents/skills/
 ```
 
 ## Conventions
